@@ -22,3 +22,8 @@ contracts/broadcast/
 .DS_Store
 .idea/
 .vscode/
+
+examples/node_modules/
+web/node_modules/
+contracts/lib/
+pnpm-lock.yaml
