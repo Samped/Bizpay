@@ -1,0 +1,67 @@
+import Link from "next/link";
+import { BrandOrbit } from "@/components/BrandOrbit";
+
+export default function HomePage() {
+  return (
+    <main className="hero-bw">
+      <div className="hero-grain" />
+      <div className="landing-inner">
+        <header className="landing-header animate-rise">
+          <div className="landing-header-brand">
+            <img
+              src="/logo.png"
+              alt=""
+              width={48}
+              height={48}
+              className="landing-header-logo"
+              draggable={false}
+            />
+            <span className="landing-header-word">Bizpay</span>
+          </div>
+          <div className="landing-header-links">
+            <Link className="quiet" href="/docs">
+              Docs
+            </Link>
+            <Link className="quiet" href="/connect">
+              Sign in
+            </Link>
+            <Link className="btn-light" href="/start">
+              Get started
+            </Link>
+          </div>
+        </header>
+
+        <section className="landing-body">
+          <div className="landing-copy">
+            <h1 className="landing-headline animate-rise">
+              Programmable business payouts on-chain.
+            </h1>
+            <p className="landing-lead animate-rise-late">
+              Settle agreements, vendor payouts, payroll, and token distributions on QDay Aevum —
+              humans authorize, contracts enforce.
+            </p>
+            <div className="landing-cta animate-rise-later">
+              <Link className="btn-light btn-lg" href="/start">
+                Get started
+              </Link>
+              <Link className="btn-invert btn-lg" href="/connect">
+                Sign in
+              </Link>
+            </div>
+          </div>
+
+          <div className="animate-rise-later">
+            <BrandOrbit />
+          </div>
+        </section>
+
+        <footer className="landing-footer">
+          <span>Agreements</span>
+          <span>Business payouts</span>
+          <span>Payroll</span>
+          <span className="tail">Token distribution</span>
+        </footer>
+      </div>
+    </main>
+  );
+}
