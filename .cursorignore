@@ -1,0 +1,64 @@
+# Dependencies & package managers
+**/node_modules/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Next / build outputs
+**/.next/
+**/dist/
+**/build/
+**/*.tsbuildinfo
+web/next-env.d.ts
+
+# Foundry artifacts & vendored Solidity (not Bizpay product code)
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+contracts/lib/
+
+# Legacy starter-kit leftovers (Checkout demos — not the enterprise rails)
+examples/
+fixtures/
+contracts/src/Checkout.sol
+
+# Privy/Solana workaround stubs (build-only, not product logic)
+web/stubs/
+
+# Env / secrets / local data
+.env
+.env.*
+!.env.example
+!**/.env.example
+web/.data/
+**/*.pem
+**/*.key
+
+# VCS / IDE / OS
+.git/
+.github/
+.DS_Store
+**/.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs & coverage
+**/coverage/
+**/*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Large binary / generated assets (keep logo.png discoverable via public path)
+web/public/logo-512.png
+web/public/logo-full.png
+web/public/icon-192.png
+web/public/apple-touch-icon.png
+web/public/favicon-32.png
+web/public/favicon.ico
+
+# Agent / tool scratch (if present under workspace)
+**/agent-transcripts/
+**/agent-tools/
+**/terminals/
