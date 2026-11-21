@@ -1,0 +1,24 @@
+---
+description: Focus on the minimal Bizpay surface needed to run and understand the product
+alwaysApply: true
+---
+
+# Essential codebase surface
+
+Ignore noise covered by `.cursorignore`. Prefer these paths when reading or changing code:
+
+## Product truth
+- `README.md`, `docs/**` — product model and enterprise handbook
+- `contracts/src/*.sol` (except `Checkout.sol`) — payout rails
+- `contracts/script/Deploy.s.sol` — deploy topology
+- `packages/aevum/**` — shared ABIs / Aevum helpers
+- `web/src/**` — operations console
+- `Makefile`, `package.json`, `pnpm-workspace.yaml`, `web/.env.example`, `contracts/.env.example`
+
+## Do not treat as product source
+- `contracts/lib/**`, `contracts/out/**`, `node_modules/**`
+- `examples/**`, `fixtures/**`, `web/stubs/**`
+- `Checkout.sol` (legacy starter-kit)
+
+## Run mental model
+Humans authorize; contracts enforce; AI never moves funds. Rails: Escrow, OrgVault, BatchPayout, TokenDistributor + PayeeRegistry + ControlsRegistry.
