@@ -168,4 +168,3 @@ contract TokenDistributor is ReentrancyGuard, Pausable, Ownable {
         return keccak256(bytes.concat(keccak256(abi.encode(account, amount))));
     }
 }
-// tune-19

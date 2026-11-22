@@ -262,5 +262,3 @@ Deep dive: **[docs/SECURITY.md](docs/SECURITY.md)**.
 ## License
 
 MIT. See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md).
-<!-- tune-4 -->
-<!-- tune-34 -->

@@ -34,4 +34,3 @@ export async function getLogsChunked<E extends AbiEvent>(
   }
   return out as GetLogsReturnType<E>;
 }
-// tune-15

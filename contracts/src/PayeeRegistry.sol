@@ -103,4 +103,3 @@ contract PayeeRegistry {
         return _payees[account].identityHash;
     }
 }
-// tune-20

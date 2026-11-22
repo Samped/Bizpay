@@ -173,4 +173,3 @@ contract BatchPayout is ReentrancyGuard {
         return keccak256(bytes.concat(keccak256(abi.encode(account, amount))));
     }
 }
-// tune-18

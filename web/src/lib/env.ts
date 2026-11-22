@@ -54,4 +54,3 @@ export const walletConnectProjectId = process.env.NEXT_PUBLIC_WC_PROJECT_ID || u
 export const repoUrl = (
   process.env.NEXT_PUBLIC_REPO_URL?.trim() || "https://github.com/qday-io/aevum-starter-kit"
 ).replace(/\.git$|\/+$/g, "");
-// tune-24

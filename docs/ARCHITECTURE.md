@@ -194,4 +194,3 @@ Landing (`/`) is a separate dark marketing surface; the console is light paper /
 - Token-policy expansion for multi-asset vaults
 
 See [INTEGRATIONS.md](INTEGRATIONS.md) for the current stub surface.
-<!-- tune-7 -->

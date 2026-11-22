@@ -309,4 +309,3 @@ Owner may `pause` / `unpause` globally.
 | Full CI-like | `make check` | build + shanghai + unit + fork + typecheck |
 
 Primary tests: `contracts/test/BizpayEscrow.t.sol`, `contracts/test/EnterpriseRails.t.sol`, `contracts/test/fork/BizpayFork.t.sol`.
-<!-- tune-6 -->
