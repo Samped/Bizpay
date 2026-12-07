@@ -5,7 +5,7 @@ import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { readOrgProfile, type OrgProfile } from "@/lib/auth/workspace-client";
+import { fetchOrgProfile, type OrgProfile } from "@/lib/auth/workspace-client";
 import { networks } from "@/lib/env";
 import { isPrivyConfigured } from "@/lib/privy";
 import { useNetwork } from "@/lib/network";
@@ -45,7 +45,7 @@ const navGroups = [
 function AppShellAuthed({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, authenticated, user, logout } = usePrivy();
+  const { ready, authenticated, user, logout, getAccessToken } = usePrivy();
   const { net, select, switchingTo, switchError } = useNetwork();
   const [navOpen, setNavOpen] = useState(false);
   const [org, setOrg] = useState<OrgProfile | null>(null);
@@ -61,18 +61,25 @@ function AppShellAuthed({ children }: { children: ReactNode }) {
       router.replace("/connect");
       return;
     }
-    const profile = readOrgProfile(user.id);
-    setOrg(profile);
-    if (!profile?.onboardingCompletedAt && !isOnboarding) {
-      router.replace("/app/onboarding");
-      return;
-    }
-    if (profile?.onboardingCompletedAt && isOnboarding) {
-      router.replace("/app");
-      return;
-    }
-    setAllowed(true);
-  }, [ready, authenticated, user, router, isOnboarding]);
+    let cancelled = false;
+    (async () => {
+      const profile = await fetchOrgProfile(user.id, getAccessToken);
+      if (cancelled) return;
+      setOrg(profile);
+      if (!profile?.onboardingCompletedAt && !isOnboarding) {
+        router.replace("/app/onboarding");
+        return;
+      }
+      if (profile?.onboardingCompletedAt && isOnboarding) {
+        router.replace("/app");
+        return;
+      }
+      setAllowed(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, authenticated, user, router, isOnboarding, getAccessToken]);
 
   useEffect(() => {
     setNavOpen(false);

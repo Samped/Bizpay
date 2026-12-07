@@ -5,27 +5,15 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 import { AuthFrame } from "@/components/AuthFrame";
 import { BUSINESS_TYPES, COUNTRY_OPTIONS, type BusinessType } from "@/lib/auth/constants";
-import { readOrgProfile, saveOrgProfile } from "@/lib/auth/workspace-client";
+import { fetchOrgProfile, persistOrgProfile } from "@/lib/auth/workspace-client";
 import { isPrivyConfigured } from "@/lib/privy";
-
-function normalizeHttpUrl(raw?: string | null) {
-  const v = (raw || "").trim();
-  if (!v) return null;
-  const withProto = /^https?:\/\//i.test(v) ? v : `https://${v}`;
-  try {
-    const u = new URL(withProto);
-    if (!u.hostname.includes(".")) return null;
-    return u.toString();
-  } catch {
-    return null;
-  }
-}
 
 function OnboardingForm() {
   const router = useRouter();
-  const { ready, authenticated, user } = usePrivy();
+  const { ready, authenticated, user, getAccessToken } = usePrivy();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(true);
   const [name, setName] = useState("");
   const [legalName, setLegalName] = useState("");
   const [businessType, setBusinessType] = useState<BusinessType>("startup");
@@ -42,11 +30,24 @@ function OnboardingForm() {
       router.replace("/start");
       return;
     }
-    const existing = readOrgProfile(user.id);
-    if (existing?.onboardingCompletedAt) {
-      router.replace("/app");
-    }
-  }, [ready, authenticated, user, router]);
+    let cancelled = false;
+    (async () => {
+      setChecking(true);
+      try {
+        const existing = await fetchOrgProfile(user.id, getAccessToken);
+        if (cancelled) return;
+        if (existing?.onboardingCompletedAt) {
+          router.replace("/app");
+          return;
+        }
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, authenticated, user, router, getAccessToken]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -58,16 +59,20 @@ function OnboardingForm() {
       if (trimmed.length < 2) throw new Error("Company name is required");
       if (!country) throw new Error("Select the country where the company is registered.");
 
-      saveOrgProfile(user.id, {
-        name: trimmed,
-        legalName: legalName.trim() || null,
-        businessType,
-        industry: industry.trim() || null,
-        country: country.toUpperCase().slice(0, 2),
-        website: normalizeHttpUrl(website),
-        socialUrl: normalizeHttpUrl(socialUrl),
-        onboardingCompletedAt: new Date().toISOString(),
-      });
+      await persistOrgProfile(
+        user.id,
+        {
+          name: trimmed,
+          legalName: legalName.trim() || null,
+          businessType,
+          industry: industry.trim() || null,
+          country: country.toUpperCase().slice(0, 2),
+          website: website.trim() || null,
+          socialUrl: socialUrl.trim() || null,
+          onboardingCompletedAt: new Date().toISOString(),
+        },
+        getAccessToken,
+      );
       router.replace("/app");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not save");
@@ -75,7 +80,7 @@ function OnboardingForm() {
     }
   }
 
-  if (!ready || !authenticated) {
+  if (!ready || !authenticated || checking) {
     return (
       <AuthFrame title="Company profile">
         <p className="auth-hint" style={{ marginTop: 0 }}>

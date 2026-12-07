@@ -6,7 +6,7 @@ import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { usePrivy } from "@privy-io/react-auth";
 import { addressUrl, TUSD8_ADDRESS } from "@aevum-kit/aevum";
 import { DashHeader, DashPage } from "@/components/dash";
-import { readOrgProfile, saveOrgProfile } from "@/lib/auth/workspace-client";
+import { fetchOrgProfile, persistOrgProfile, readOrgProfile } from "@/lib/auth/workspace-client";
 import { useNetwork } from "@/lib/network";
 
 type Tab = "workspace" | "developers" | "integrations";
@@ -49,7 +49,7 @@ function loadJson<T>(key: string, fallback: T): T {
 
 function SettingsInner() {
   const params = useSearchParams();
-  const { user } = usePrivy();
+  const { user, getAccessToken } = usePrivy();
   const { net } = useNetwork();
   const initialTab = (params.get("tab") as Tab) || "workspace";
   const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === initialTab) ? initialTab : "workspace");
@@ -58,6 +58,7 @@ function SettingsInner() {
   const [legalName, setLegalName] = useState("");
   const [website, setWebsite] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [provider, setProvider] = useState<Connector["provider"]>("odoo");
@@ -71,16 +72,23 @@ function SettingsInner() {
 
   useEffect(() => {
     if (!user) return;
-    const org = readOrgProfile(user.id);
-    if (org) {
-      setOrgName(org.name || "");
-      setLegalName(org.legalName || "");
-      setWebsite(org.website || "");
-    }
-    setConnectors(loadJson(CONNECTORS_KEY, []));
-    setApiKeys(loadJson(API_KEYS_KEY, []));
-    setWebhookUrl(localStorage.getItem("bizpay:webhook-url") || "");
-  }, [user]);
+    let cancelled = false;
+    (async () => {
+      const org = (await fetchOrgProfile(user.id, getAccessToken)) || readOrgProfile(user.id);
+      if (cancelled) return;
+      if (org) {
+        setOrgName(org.name || "");
+        setLegalName(org.legalName || "");
+        setWebsite(org.website || "");
+      }
+      setConnectors(loadJson(CONNECTORS_KEY, []));
+      setApiKeys(loadJson(API_KEYS_KEY, []));
+      setWebhookUrl(localStorage.getItem("bizpay:webhook-url") || "");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, getAccessToken]);
 
   useEffect(() => {
     const t = params.get("tab") as Tab | null;
@@ -98,22 +106,31 @@ function SettingsInner() {
     [net],
   );
 
-  function saveWorkspace(e: FormEvent) {
+  async function saveWorkspace(e: FormEvent) {
     e.preventDefault();
     if (!user) return;
-    const existing = readOrgProfile(user.id);
-    saveOrgProfile(user.id, {
-      name: orgName.trim() || existing?.name || "Workspace",
-      legalName: legalName.trim() || null,
-      businessType: existing?.businessType || "startup",
-      industry: existing?.industry || null,
-      country: existing?.country || "US",
-      website: website.trim() || null,
-      socialUrl: existing?.socialUrl || null,
-      onboardingCompletedAt: existing?.onboardingCompletedAt || new Date().toISOString(),
-    });
-    setSavedMsg("Workspace saved");
-    setTimeout(() => setSavedMsg(""), 2000);
+    setSaveError("");
+    try {
+      const existing = (await fetchOrgProfile(user.id, getAccessToken)) || readOrgProfile(user.id);
+      await persistOrgProfile(
+        user.id,
+        {
+          name: orgName.trim() || existing?.name || "Workspace",
+          legalName: legalName.trim() || null,
+          businessType: existing?.businessType || "startup",
+          industry: existing?.industry || null,
+          country: existing?.country || "US",
+          website: website.trim() || null,
+          socialUrl: existing?.socialUrl || null,
+          onboardingCompletedAt: existing?.onboardingCompletedAt || new Date().toISOString(),
+        },
+        getAccessToken,
+      );
+      setSavedMsg("Workspace saved");
+      setTimeout(() => setSavedMsg(""), 2000);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : "Could not save");
+    }
   }
 
   function addConnector(e: FormEvent) {
@@ -220,6 +237,7 @@ function SettingsInner() {
               Save workspace
             </button>
             {savedMsg ? <p className="auth-hint">{savedMsg}</p> : null}
+            {saveError ? <div className="callout bad">{saveError}</div> : null}
           </form>
         </section>
       ) : null}

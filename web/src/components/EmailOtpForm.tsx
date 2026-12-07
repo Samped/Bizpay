@@ -11,7 +11,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { readOrgProfile } from "@/lib/auth/workspace-client";
+import { fetchOrgProfile } from "@/lib/auth/workspace-client";
 import { isPrivyConfigured } from "@/lib/privy";
 
 const CODE_LEN = 6;
@@ -26,7 +26,7 @@ function PrivyEmailOtpForm({
   onStepChange?: (step: "email" | "code", email: string) => void;
 }) {
   const router = useRouter();
-  const { ready, authenticated, user } = usePrivy();
+  const { ready, authenticated, user, getAccessToken } = usePrivy();
   const { sendCode, loginWithCode, state } = useLoginWithEmail();
   const [email, setEmail] = useState("");
   const [digits, setDigits] = useState<string[]>(() => Array(CODE_LEN).fill(""));
@@ -38,9 +38,16 @@ function PrivyEmailOtpForm({
 
   useEffect(() => {
     if (!ready || !authenticated || !user) return;
-    const profile = readOrgProfile(user.id);
-    router.replace(profile?.onboardingCompletedAt ? "/app" : "/app/onboarding");
-  }, [ready, authenticated, user, router]);
+    let cancelled = false;
+    (async () => {
+      const profile = await fetchOrgProfile(user.id, getAccessToken);
+      if (cancelled) return;
+      router.replace(profile?.onboardingCompletedAt ? "/app" : "/app/onboarding");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, authenticated, user, router, getAccessToken]);
 
   useEffect(() => {
     onStepChange?.(step, email.trim().toLowerCase());
