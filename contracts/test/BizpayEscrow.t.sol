@@ -218,6 +218,19 @@ contract BizpayEscrowTest is Test {
         vm.stopPrank();
         assertEq(token.balanceOf(supplier), AMOUNT);
     }
+
+    function test_fundWithoutAccept() public {
+        uint256 id = _create();
+        vm.startPrank(buyer);
+        token.approve(address(escrow), AMOUNT);
+        escrow.fund(id);
+        vm.stopPrank();
+        assertEq(uint8(escrow.agreementOf(id).status), uint8(BizpayEscrow.Status.Funded));
+
+        vm.prank(approver);
+        escrow.authorizeAndRelease(id);
+        assertEq(token.balanceOf(supplier), AMOUNT);
+    }
 }
 
 contract PayeeRegistryTest is Test {

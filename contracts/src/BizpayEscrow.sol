@@ -8,7 +8,7 @@ import {PayeeRegistry} from "./PayeeRegistry.sol";
 
 /// @title BizpayEscrow
 /// @notice Two-sided agreement payment escrow for Bizpay on QDay Aevum.
-/// @dev Flow: create → counterparty accept → buyer fund → approver authorizeAndRelease.
+/// @dev Flow: create → buyer fund (accept optional) → approver authorizeAndRelease.
 contract BizpayEscrow is ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -202,7 +202,10 @@ contract BizpayEscrow is ReentrancyGuard {
     function fund(uint256 agreementId) external nonReentrant {
         Agreement storage a = _agreements[agreementId];
         if (msg.sender != a.buyer) revert NotBuyer(agreementId);
-        if (a.status != Status.Accepted) revert BadStatus(agreementId, a.status, Status.Accepted);
+        // Buyer may fund immediately after create — counterparty accept is optional.
+        if (a.status != Status.Accepted && a.status != Status.AwaitingSupplier) {
+            revert BadStatus(agreementId, a.status, Status.Accepted);
+        }
         if (a.expiresAt <= block.timestamp) revert InvalidExpiry();
 
         _consumeSpend(msg.sender, a.amount);

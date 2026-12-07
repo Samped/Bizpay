@@ -5,6 +5,7 @@ import {
   addressUrl,
   bizpayEscrowAbi,
   erc20Abi,
+  payeeRegistryAbi,
   TUSD8_ADDRESS,
   TUSD8_DECIMALS,
   txUrl,
@@ -27,7 +28,7 @@ function toneFromStatus(status: number): "ok" | "wait" | "bad" | "neutral" {
   if (t === "good") return "ok";
   if (t === "warn") return "wait";
   if (t === "bad") return "bad";
-  return "neutral"; // info
+  return "neutral";
 }
 
 export default function PaymentDetailPage() {
@@ -46,6 +47,16 @@ export default function PaymentDetailPage() {
     functionName: "agreementOf",
     args: [id],
     query: { enabled: Boolean(net.escrow) && id > 0n },
+  });
+
+  const { data: payeeRegistered } = useReadContract({
+    address: net.registry,
+    abi: payeeRegistryAbi,
+    functionName: "isRegistered",
+    args: agreement ? [agreement.supplier] : undefined,
+    query: {
+      enabled: Boolean(net.registry && agreement?.requirePayeeConfirmation && agreement.supplier),
+    },
   });
 
   async function run(label: string, fn: () => Promise<Hex>) {
@@ -82,6 +93,11 @@ export default function PaymentDetailPage() {
   const isBuyer = address?.toLowerCase() === agreement.buyer.toLowerCase();
   const isSupplier = address?.toLowerCase() === agreement.supplier.toLowerCase();
   const isApprover = address?.toLowerCase() === agreement.approver.toLowerCase();
+  const canFund =
+    isBuyer &&
+    (status === AgreementStatus.Accepted || status === AgreementStatus.AwaitingSupplier);
+  const needsPayee =
+    agreement.requirePayeeConfirmation && payeeRegistered === false && status === AgreementStatus.Funded;
   const token = TUSD8_ADDRESS;
 
   return (
@@ -89,7 +105,7 @@ export default function PaymentDetailPage() {
       <DashHeader
         eyebrow="Agreement"
         title={`Payment #${id.toString()}`}
-        lead="Escrow lifecycle: counterparty accepts, buyer funds tUSD8, approver authorizes release."
+        lead="Fund escrow with tUSD8, then the approver wallet authorizes release to the counterparty."
         actions={<DashStatus tone={toneFromStatus(status)}>{statusLabel(status)}</DashStatus>}
       />
       <DashPanel title="Details">
@@ -112,6 +128,20 @@ export default function PaymentDetailPage() {
           <dt>Payee confirm</dt>
           <dd>{agreement.requirePayeeConfirmation ? "Required" : "Off"}</dd>
         </dl>
+
+        {status === AgreementStatus.Funded && !isApprover && address && (
+          <div className="callout warn" style={{ marginTop: 16 }}>
+            Connect the approver wallet (<span className="mono">{agreement.approver}</span>) to
+            authorize & release.
+          </div>
+        )}
+
+        {needsPayee && (
+          <div className="callout warn" style={{ marginTop: 16 }}>
+            This agreement requires the counterparty to be registered as a payee before release.{" "}
+            <Link href="/app/payees">Register payee</Link>
+          </div>
+        )}
 
         <NetworkGate>
           <div className="row-actions" style={{ marginTop: 20 }}>
@@ -154,7 +184,7 @@ export default function PaymentDetailPage() {
               </>
             )}
 
-            {isBuyer && status === AgreementStatus.Accepted && (
+            {canFund && (
               <button
                 type="button"
                 className="btn primary"
@@ -193,7 +223,7 @@ export default function PaymentDetailPage() {
               <button
                 type="button"
                 className="btn primary"
-                disabled={isPending}
+                disabled={isPending || needsPayee}
                 onClick={() =>
                   void run("Authorize release", () =>
                     writeContractAsync({

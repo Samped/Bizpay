@@ -1,6 +1,6 @@
 "use client";
 
-import { bizpayEscrowAbi, TUSD8_DECIMALS } from "@aevum-kit/aevum";
+import { bizpayEscrowAbi, erc20Abi, TUSD8_DECIMALS } from "@aevum-kit/aevum";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -30,7 +30,7 @@ export default function AgreementsPage() {
   const [dueDate, setDueDate] = useState("");
   const [description, setDescription] = useState("");
   const [approver, setApprover] = useState("");
-  const [requirePayee, setRequirePayee] = useState(true);
+  const [requirePayee, setRequirePayee] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -76,7 +76,7 @@ export default function AgreementsPage() {
 
     try {
       setStatus("Confirm create agreement in your wallet…");
-      const hash = await writeContractAsync({
+      const createHash = await writeContractAsync({
         address: net.escrow,
         abi: bizpayEscrowAbi,
         functionName: "createAgreement",
@@ -91,8 +91,9 @@ export default function AgreementsPage() {
           requirePayee,
         ],
       });
-      setStatus("Waiting for confirmation…");
-      await waitForTransactionReceipt(wagmiConfig, { hash });
+      setStatus("Waiting for create confirmation…");
+      await waitForTransactionReceipt(wagmiConfig, { hash: createHash });
+
       const { readContract } = await import("wagmi/actions");
       const nextIds = (await readContract(wagmiConfig, {
         address: net.escrow,
@@ -101,7 +102,31 @@ export default function AgreementsPage() {
         args: [address],
       })) as readonly bigint[];
       const latest = nextIds.length ? nextIds[nextIds.length - 1] : 0n;
-      setStatus("Agreement created.");
+
+      setStatus("Approve tUSD8 for escrow…");
+      const tokenAddr = (await readContract(wagmiConfig, {
+        address: net.escrow,
+        abi: bizpayEscrowAbi,
+        functionName: "token",
+      })) as Address;
+      const approveHash = await writeContractAsync({
+        address: tokenAddr,
+        abi: erc20Abi,
+        functionName: "approve",
+        args: [net.escrow, value],
+      });
+      await waitForTransactionReceipt(wagmiConfig, { hash: approveHash });
+
+      setStatus("Fund escrow…");
+      const fundHash = await writeContractAsync({
+        address: net.escrow,
+        abi: bizpayEscrowAbi,
+        functionName: "fund",
+        args: [latest],
+      });
+      await waitForTransactionReceipt(wagmiConfig, { hash: fundHash });
+
+      setStatus("Agreement created and funded.");
       setPaymentRef(generatePaymentRef("AGR"));
       setAmount("");
       await refetch();
@@ -117,7 +142,7 @@ export default function AgreementsPage() {
       <DashHeader
         eyebrow="Agreements"
         title="Escrow agreements"
-        lead="Two-sided escrow: counterparty accepts, you fund tUSD8, then an approver authorizes release."
+        lead="Create and fund in one flow. Approver authorizes release when ready — counterparty accept is optional."
       />
       <DashPanel title="New agreement">
         <div className="dash-panel-body">
@@ -151,6 +176,7 @@ export default function AgreementsPage() {
                 onChange={(e) => setApprover(e.target.value)}
                 placeholder="defaults to you"
               />
+              <span className="hint">Must match the wallet that will authorize release</span>
             </label>
             <label className="field">
               Description
@@ -174,7 +200,7 @@ export default function AgreementsPage() {
               disabled={isPending}
               onClick={() => void createAgreement()}
             >
-              {isPending ? "Creating…" : "Create agreement"}
+              {isPending ? "Working…" : "Create & fund"}
             </button>
           </div>
         </NetworkGate>
