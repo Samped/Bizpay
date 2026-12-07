@@ -43,6 +43,8 @@ sequenceDiagram
 |---|---|---|
 | Create | Agreements | Buyer |
 | Accept / decline | Inbox or payment detail | Supplier |
+| Claim payroll / distribution | Inbox (+ claim pack) | Employee / recipient |
+| View vault payouts to you | Inbox | Payee |
 | Fund | Payment detail | Buyer (needs allowance) |
 | Authorize | Authorize queue / detail | Approver |
 | Refund expired | Payment detail | Anyone (after expiry) |
@@ -148,7 +150,8 @@ sequenceDiagram
 |---|---|
 | Preview | UI shows recipient count before submit |
 | Create + fund + authorize | Console can chain these with status toasts |
-| Distribute proofs | Employees need (runId, amount, proof); demo UI claims from the creating session |
+| Claim pack | After create, Bizpay saves a claim pack (JSON) with proofs and downloads it for sharing |
+| Employee claim | Recipient opens **Inbox**, imports the pack (or uses same browser), then **Claim to wallet** |
 | Close | After payday window; unclaimed returns to org and restores spend |
 
 ### Controls interaction
@@ -168,8 +171,13 @@ sequenceDiagram
 1. **Distribute** → paste allocations CSV.
 2. Set campaign length (days) and note auto `DST-…` ref.
 3. Create & fund campaign (approve token → fund).
-4. Recipients claim during `[startTime, endTime]`.
-5. After end, creator **clawback** leftovers.
+4. Claim pack JSON downloads automatically — share it with recipients.
+5. Recipients open **Inbox**, import the pack, and **Claim to wallet** during `[startTime, endTime]`.
+6. After end, creator **clawback** leftovers.
+
+### Recipient discovery
+
+Merkle proofs are not stored on-chain. Bizpay persists a **claim pack** (`bizpay:claimpack:…` in localStorage + downloadable JSON) so each involved wallet can claim its allocation into tUSD8 balance via Inbox.
 
 ### Compared to payroll
 

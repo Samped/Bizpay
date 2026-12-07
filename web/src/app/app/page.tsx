@@ -310,8 +310,13 @@ export default function AppOverviewPage() {
                 <strong>Distribute</strong>
                 <em>Token campaigns</em>
               </Link>
-              <Link className="home-shortcut" href="/app/docs">
+              <Link className="home-shortcut" href="/app/inbox">
                 <span>05</span>
+                <strong>Inbox</strong>
+                <em>Claims & payee view</em>
+              </Link>
+              <Link className="home-shortcut" href="/app/docs">
+                <span>06</span>
                 <strong>Docs</strong>
                 <em>Enterprise handbook</em>
               </Link>

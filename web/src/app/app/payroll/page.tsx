@@ -15,6 +15,7 @@ import {
   paymentRefBytes,
   type RecipientRow,
 } from "@/lib/bizpay";
+import { buildClaimPack, persistAndDownloadClaimPack } from "@/lib/claim-packs";
 import { explain } from "@/lib/errors";
 import { useNetwork } from "@/lib/network";
 import { wagmiConfig } from "@/lib/wagmi";
@@ -114,8 +115,19 @@ export default function PayrollPage() {
       setLastRun(runId);
       setProofs(p);
       setRecipients(rows);
+      const pack = buildClaimPack({
+        kind: "payroll",
+        id: runId,
+        chainId: net.chain.id,
+        token: TUSD8_ADDRESS,
+        recipients: rows,
+        proofs: p,
+      });
+      persistAndDownloadClaimPack(pack);
       setPaymentRef(generatePaymentRef("PRL"));
-      setNote(`Payroll run #${runId.toString()} authorized — employees can claim.`);
+      setNote(
+        `Payroll run #${runId.toString()} authorized — claim pack downloaded. Employees claim from Inbox or below.`,
+      );
       await refetch();
     } catch (e) {
       setError(explain(e));
@@ -124,10 +136,14 @@ export default function PayrollPage() {
   }
 
   async function claimOne(index: number) {
-    if (!net.batch || lastRun == null || !recipients[index]) return;
+    if (!net.batch || lastRun == null || !recipients[index] || !address) return;
     setError(null);
     try {
       const row = recipients[index];
+      if (row.address.toLowerCase() !== address.toLowerCase()) {
+        setError("Connect the employee wallet to claim this allocation.");
+        return;
+      }
       const amount = parseUnits(row.amount, TUSD8_DECIMALS);
       const hash = await writeContractAsync({
         address: net.batch,
@@ -137,12 +153,16 @@ export default function PayrollPage() {
       });
       setNote(`Claiming for ${row.address.slice(0, 8)}…`);
       await waitForTransactionReceipt(wagmiConfig, { hash });
-      setNote("Claim confirmed.");
+      setNote("Claim confirmed — tUSD8 is in this wallet.");
     } catch (e) {
       setError(explain(e));
       setNote(null);
     }
   }
+
+  const myClaimIndexes = recipients
+    .map((r, i) => (address && r.address.toLowerCase() === address.toLowerCase() ? i : -1))
+    .filter((i) => i >= 0);
 
   return (
     <DashPage>
@@ -182,18 +202,30 @@ export default function PayrollPage() {
               {lastRun != null && recipients.length > 0 && (
                 <div style={{ marginTop: 16 }}>
                   <h3 style={{ fontSize: "1rem" }}>Claims for run #{lastRun.toString()}</h3>
+                  <p className="hint" style={{ marginBottom: 10 }}>
+                    Share the downloaded claim pack JSON. Each employee claims from their own wallet (also in Inbox).
+                  </p>
                   <div className="list">
-                    {recipients.map((r, i) => (
-                      <div key={`${r.address}-${i}`} className="list-item">
-                        <div className="stack">
-                          <strong className="mono">{r.address}</strong>
-                          <span className="meta">{r.amount} tUSD8</span>
+                    {(myClaimIndexes.length ? myClaimIndexes : recipients.map((_, i) => i)).map((i) => {
+                      const r = recipients[i];
+                      const isMine = Boolean(address && r.address.toLowerCase() === address.toLowerCase());
+                      return (
+                        <div key={`${r.address}-${i}`} className="list-item">
+                          <div className="stack">
+                            <strong className="mono">{r.address}</strong>
+                            <span className="meta">{r.amount} tUSD8</span>
+                          </div>
+                          <button
+                            type="button"
+                            className="btn secondary"
+                            disabled={isPending || !isMine}
+                            onClick={() => void claimOne(i)}
+                          >
+                            {isMine ? "Claim to wallet" : "Switch wallet"}
+                          </button>
                         </div>
-                        <button type="button" className="btn secondary" disabled={isPending} onClick={() => void claimOne(i)}>
-                          Claim
-                        </button>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               )}

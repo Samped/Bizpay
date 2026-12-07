@@ -21,6 +21,7 @@ const navGroups = [
       { href: "/app/payroll", label: "Payroll" },
       { href: "/app/distribute", label: "Distribute" },
       { href: "/app/approvals", label: "Authorize" },
+      { href: "/app/inbox", label: "Inbox" },
     ],
   },
   {
