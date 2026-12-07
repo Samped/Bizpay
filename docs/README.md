@@ -33,14 +33,14 @@ Every feature in this documentation exists to make that principle operational: e
 | Component | Value |
 |---|---|
 | Chain | Aevum testnet `44005` |
-| Deploy block | `5114915` |
+| Deploy block | `5128959` |
 | tUSD8 | `0x456569838f1d43009A91ebA4263147Afd7233483` |
-| Escrow | `0xE3F25b5e9Da3dFA72C0a12f05fd45cc0dD4243dD` |
-| Registry | `0x0Af7a5DDE4f2B30772eE60F80EfD516A94C56A52` |
-| Controls | `0xF10cDEB14604F6311195dA90B6076713f7f42f14` |
-| Vault | `0x96778c369D85aaCCBF6DE0BcD0671B048E16E5CA` |
-| Batch | `0x951adC47425FB4441A3D057d3e10Fa5D4eC27Ed1` |
-| Distributor | `0x7f438Ca3886c67bAA4E605626C262B15300B9c68` |
+| Escrow | `0x0E19A81F3bBA510D4a979aA28F6914d5a7032918` |
+| Registry | `0x4C91155bE6706CF68CB1C0C2527b1fBeaBBc27B3` |
+| Controls | `0xEcd5F13CaF2Bd8cFAB391376e916f8B046Aed71a` |
+| Vault | `0xc3Ad051cd8c68F3a21068e51755307dcAa303de1` |
+| Batch | `0x4b8B8E828b1395b3301F86c610AdDe8Bb42f888E` |
+| Distributor | `0xE574A3E17C7Cde6487787F532d551BDa36F05ef7` |
 
 Root quickstart and Makefile targets: [../README.md](../README.md).
 

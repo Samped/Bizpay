@@ -80,7 +80,7 @@ flowchart TB
 
 | Rail | Contract | Intent | Authorization model |
 |---|---|---|---|
-| **Agreements** | `BizpayEscrow` | Two-sided commercial escrow | Supplier accepts → buyer funds → designated approver releases |
+| **Agreements** | `BizpayEscrow` | Two-sided commercial escrow | Buyer creates & funds → designated approver releases (counterparty accept optional) |
 | **Business payouts** | `OrgVault` | Direct AP / vendor pay from org balance | Propose → authorize (+ optional second) → execute |
 | **Payroll** | `BatchPayout` | Employee batch via Merkle tree | Create → fund → org authorize → claim |
 | **Distribute** | `TokenDistributor` | Time-boxed token campaigns | Create → fund → claim window → clawback |
@@ -111,16 +111,16 @@ sequenceDiagram
 
 ## Deployed Aevum stack
 
-Addresses from the current Aevum deploy (deploy block **5114915**):
+Addresses from the current Aevum deploy (deploy block **5128959**):
 
 | Contract | Address |
 |---|---|
-| PayeeRegistry | `0x0Af7a5DDE4f2B30772eE60F80EfD516A94C56A52` |
-| ControlsRegistry | `0xF10cDEB14604F6311195dA90B6076713f7f42f14` |
-| BizpayEscrow | `0xE3F25b5e9Da3dFA72C0a12f05fd45cc0dD4243dD` |
-| OrgVault | `0x96778c369D85aaCCBF6DE0BcD0671B048E16E5CA` |
-| BatchPayout | `0x951adC47425FB4441A3D057d3e10Fa5D4eC27Ed1` |
-| TokenDistributor | `0x7f438Ca3886c67bAA4E605626C262B15300B9c68` |
+| PayeeRegistry | `0x4C91155bE6706CF68CB1C0C2527b1fBeaBBc27B3` |
+| ControlsRegistry | `0xEcd5F13CaF2Bd8cFAB391376e916f8B046Aed71a` |
+| BizpayEscrow | `0x0E19A81F3bBA510D4a979aA28F6914d5a7032918` |
+| OrgVault | `0xc3Ad051cd8c68F3a21068e51755307dcAa303de1` |
+| BatchPayout | `0x4b8B8E828b1395b3301F86c610AdDe8Bb42f888E` |
+| TokenDistributor | `0xE574A3E17C7Cde6487787F532d551BDa36F05ef7` |
 
 Configure these via `web/.env.local` (see `web/.env.example`).
 
@@ -180,14 +180,15 @@ Set in `web/.env.local`:
 
 ```bash
 NEXT_PUBLIC_NETWORKS=aevum
-NEXT_PUBLIC_ESCROW_AEVUM=0x...
-NEXT_PUBLIC_REGISTRY_AEVUM=0x...
-NEXT_PUBLIC_CONTROLS_AEVUM=0x...
-NEXT_PUBLIC_VAULT_AEVUM=0x...
-NEXT_PUBLIC_BATCH_AEVUM=0x...
-NEXT_PUBLIC_DISTRIBUTOR_AEVUM=0x...
-NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM=5114915
+NEXT_PUBLIC_ESCROW_AEVUM=0x0E19A81F3bBA510D4a979aA28F6914d5a7032918
+NEXT_PUBLIC_REGISTRY_AEVUM=0x4C91155bE6706CF68CB1C0C2527b1fBeaBBc27B3
+NEXT_PUBLIC_CONTROLS_AEVUM=0xEcd5F13CaF2Bd8cFAB391376e916f8B046Aed71a
+NEXT_PUBLIC_VAULT_AEVUM=0xc3Ad051cd8c68F3a21068e51755307dcAa303de1
+NEXT_PUBLIC_BATCH_AEVUM=0x4b8B8E828b1395b3301F86c610AdDe8Bb42f888E
+NEXT_PUBLIC_DISTRIBUTOR_AEVUM=0xE574A3E17C7Cde6487787F532d551BDa36F05ef7
+NEXT_PUBLIC_DEPLOY_BLOCK_AEVUM=5128959
 NEXT_PUBLIC_PRIVY_APP_ID=...
+PRIVY_APP_SECRET=...
 ```
 
 Full environment and ops runbooks: **[docs/OPERATIONS.md](docs/OPERATIONS.md)**.
