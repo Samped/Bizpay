@@ -6,6 +6,7 @@ export function BrandMark({
   href = "/",
   withWordmark = false,
   wordmarkClassName = "",
+  className = "",
 }: {
   tone?: "dark" | "light";
   /** Square display size in px (zoomed logo mark is 1:1). */
@@ -13,6 +14,7 @@ export function BrandMark({
   href?: string | null;
   withWordmark?: boolean;
   wordmarkClassName?: string;
+  className?: string;
 }) {
   const content = (
     <>
@@ -31,12 +33,14 @@ export function BrandMark({
     </>
   );
 
+  const linkClass = `brand-link ${tone} ${className}`.trim();
+
   if (href === null) {
-    return <span className={`brand-link ${tone}`}>{content}</span>;
+    return <span className={linkClass}>{content}</span>;
   }
 
   return (
-    <Link href={href} className={`brand-link ${tone}`}>
+    <Link href={href} className={linkClass}>
       {content}
     </Link>
   );

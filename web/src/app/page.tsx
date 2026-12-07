@@ -19,13 +19,13 @@ export default function HomePage() {
             <span className="landing-header-word">Bizpay</span>
           </div>
           <div className="landing-header-links">
-            <Link className="quiet" href="/docs">
+            <Link className="quiet landing-header-docs" href="/docs">
               Docs
             </Link>
-            <Link className="quiet" href="/connect">
+            <Link className="quiet landing-header-signin" href="/connect">
               Sign in
             </Link>
-            <Link className="btn-light" href="/start">
+            <Link className="btn-light landing-header-cta" href="/start">
               Get started
             </Link>
           </div>

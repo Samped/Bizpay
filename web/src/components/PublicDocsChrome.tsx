@@ -18,13 +18,13 @@ export function PublicDocsChrome({ children }: { children: ReactNode }) {
             <span className="landing-header-word public-docs-word">Bizpay</span>
           </Link>
           <div className="landing-header-links">
-            <Link className="quiet public-docs-quiet" href="/docs">
+            <Link className="quiet public-docs-quiet landing-header-docs" href="/docs">
               Docs
             </Link>
-            <Link className="quiet public-docs-quiet" href="/connect">
+            <Link className="quiet public-docs-quiet landing-header-signin" href="/connect">
               Sign in
             </Link>
-            <Link className="btn-dark btn-sm" href="/start">
+            <Link className="btn-dark btn-sm landing-header-cta" href="/start">
               Get started
             </Link>
           </div>

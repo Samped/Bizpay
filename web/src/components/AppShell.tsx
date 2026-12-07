@@ -153,7 +153,7 @@ function AppShellAuthed({ children }: { children: ReactNode }) {
                 <span />
               </span>
             </button>
-            <BrandMark tone="dark" size={36} href="/app" />
+            <BrandMark tone="dark" size={28} href="/app" className="shell-brand" />
             {org?.name ? <span className="shell-org">{org.name}</span> : null}
           </div>
           <div className="shell-top-end">
@@ -170,17 +170,29 @@ function AppShellAuthed({ children }: { children: ReactNode }) {
                     onClick={() => select(n.key)}
                   >
                     <span className={`net-dot ${n.key}`} aria-hidden />
-                    {n.label}
+                    <span className="net-switch-label">{n.label}</span>
                   </button>
                 ))}
               </div>
             )}
             <div className="shell-connect">
-              <ConnectButton showBalance={false} accountStatus="address" chainStatus="icon" />
+              <ConnectButton
+                showBalance={false}
+                accountStatus={{ smallScreen: "avatar", largeScreen: "address" }}
+                chainStatus={{ smallScreen: "none", largeScreen: "icon" }}
+              />
             </div>
-            {email ? <span className="shell-org">{email}</span> : null}
-            <button type="button" className="btn-quiet btn-sm" onClick={() => void signOut()}>
-              Sign out
+            {email ? <span className="shell-email" title={email}>{email}</span> : null}
+            <button
+              type="button"
+              className="btn-quiet btn-sm shell-signout"
+              aria-label="Sign out"
+              onClick={() => void signOut()}
+            >
+              <span className="shell-signout-full">Sign out</span>
+              <span className="shell-signout-short" aria-hidden>
+                Out
+              </span>
             </button>
           </div>
         </div>

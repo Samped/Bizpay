@@ -4,9 +4,11 @@ import { BrandOrbit } from "./BrandOrbit";
 
 export function AuthFrame({
   title,
+  lead,
   children,
 }: {
   title: string;
+  lead?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -23,10 +25,9 @@ export function AuthFrame({
           <img
             src="/logo.png"
             alt="BizPay"
-            width={160}
-            height={160}
-            className="landing-logo-img"
-            style={{ width: 160, height: 160, marginBottom: 12 }}
+            width={120}
+            height={120}
+            className="auth-visual-logo"
             draggable={false}
           />
           <p>Programmable business payouts.</p>
@@ -39,6 +40,7 @@ export function AuthFrame({
         </div>
         <div className="auth-form-inner">
           <h1>{title}</h1>
+          {lead ? <p className="auth-form-lead">{lead}</p> : null}
           <div className="auth-form-body">{children}</div>
         </div>
       </section>
