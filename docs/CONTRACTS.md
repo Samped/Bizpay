@@ -97,7 +97,7 @@ Org-level spend policy for **OrgVault** and **BatchPayout**.
 
 ### Purpose
 
-Two-sided commercial escrow: create → accept → fund → authorize release.
+Two-sided commercial escrow: create → fund (accept optional) → authorize release.
 
 ### AgreementStatus
 
@@ -127,6 +127,7 @@ stateDiagram-v2
   AwaitingSupplier --> Accepted: accept
   AwaitingSupplier --> Declined: decline
   AwaitingSupplier --> Cancelled: cancel
+  AwaitingSupplier --> Funded: fund
   Accepted --> Funded: fund
   Accepted --> Cancelled: cancel
   Funded --> Released: authorizeAndRelease
@@ -140,7 +141,7 @@ stateDiagram-v2
 | `createAgreement(supplier, amount, paymentRef, documentHash, descriptionHash, expiresAt, approver, requirePayeeConfirmation)` | Buyer; caps; unique fingerprint | Returns `agreementId` |
 | `accept` / `decline` | Supplier + AwaitingSupplier | Decline frees fingerprint |
 | `cancel` | Buyer + AwaitingSupplier/Accepted | |
-| `fund` | Buyer + Accepted + not expired | Pulls token; consumes buyer spend |
+| `fund` | Buyer + AwaitingSupplier/Accepted + not expired | Pulls token; consumes buyer spend; accept not required |
 | `authorizeAndRelease` | Approver + Funded | Optional registry check; pays supplier |
 | `refundExpired` | Anyone + Funded + expired | Restores spend; refunds buyer |
 

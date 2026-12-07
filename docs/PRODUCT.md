@@ -165,6 +165,7 @@ stateDiagram-v2
   AwaitingSupplier --> Accepted: Supplier accept
   AwaitingSupplier --> Declined: Supplier decline
   AwaitingSupplier --> Cancelled: Buyer cancel
+  AwaitingSupplier --> Funded: Buyer fund
   Accepted --> Funded: Buyer fund
   Accepted --> Cancelled: Buyer cancel
   Funded --> Released: Approver authorizeAndRelease

@@ -210,8 +210,8 @@ sequenceDiagram
 | Queue item | Meaning | Next action |
 |---|---|---|
 | Authorize release | You are approver; status Funded | Open payment → authorize |
-| Accept agreement | You are supplier; AwaitingSupplier | Accept or decline |
-| Fund escrow | You are buyer; Accepted | Approve + fund |
+| Accept agreement | You are supplier; AwaitingSupplier | Accept or decline (optional if already funded) |
+| Fund escrow | You are buyer; AwaitingSupplier or Accepted | Approve + fund (create flow funds immediately) |
 
 ---
 
