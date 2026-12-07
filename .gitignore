@@ -8,22 +8,18 @@ web/.data/
 coverage/
 *.log
 
-# secrets: every .env file (Next.js also loads .env.production, .env.development…), except examples
+# secrets
 .env*
 !.env.example
 !**/.env.example
 
-# foundry
+# foundry build artifacts (libs via forge install / git submodules)
 contracts/out/
 contracts/cache/
-# deployment logs (keep local runs out; `git add -f` the Aevum 44005 one if you want it in your repo)
 contracts/broadcast/
+contracts/lib/
 
 .DS_Store
 .idea/
 .vscode/
-
-examples/node_modules/
-web/node_modules/
-contracts/lib/
-pnpm-lock.yaml
+.cursor/

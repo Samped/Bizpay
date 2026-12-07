@@ -12,7 +12,7 @@ Bizpay is an on-chain operating system for business money movement: **agreements
 | **Explorer** | [explorer-test.qday.info](https://explorer-test.qday.info) |
 | **License** | MIT · see [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md) |
 
-Based on the [Aevum Starter Kit](https://github.com/qday-io/aevum-starter-kit) (MIT, PQA Labs) — chain config, Shanghai checks, and `getLogsChunked` retained; merchant `Checkout` replaced by the Bizpay enterprise rail stack.
+Built on [QDay Aevum](https://qday.io) primitives (chain config, Shanghai checks, chunked logs). Settlement is tUSD8; value moves only through Bizpay’s enterprise rails.
 
 ---
 
@@ -133,10 +133,8 @@ Bizpay/
 ├── contracts/          Foundry: escrow, vault, batch, distributor, registries
 ├── packages/aevum/     Shared ABIs, chain config, helpers (@aevum-kit/aevum)
 ├── web/                Next.js operations console (Privy + wagmi)
-├── deployments/        Checked-in local deploy artifacts
-├── examples/           Legacy starter-kit Checkout / EIP-3009 samples
+├── deployments/        Local deploy address snapshot
 ├── tools/              Shanghai opcode safety check
-├── fixtures/           Demo invoice text
 └── docs/               Enterprise documentation suite
 ```
 

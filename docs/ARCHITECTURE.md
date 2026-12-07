@@ -73,8 +73,7 @@ flowchart TB
 | `web/` | Product UI, Privy gate, RainbowKit connect, rail pages |
 | `deployments/` | Local address snapshots |
 | `tools/` | `check-shanghai.mjs` — rejects post-Shanghai opcodes |
-| `examples/` | Legacy Checkout / EIP-3009 samples (starter kit heritage) |
-| `fixtures/` | Demo invoice text for extraction demos |
+| `docs/` | Enterprise product, security, and operations handbook |
 
 ## Deploy topology
 
