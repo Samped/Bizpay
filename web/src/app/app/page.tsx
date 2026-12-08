@@ -141,83 +141,33 @@ export default function AppOverviewPage() {
     },
   ] as const;
 
-  const openAgreements =
-    pulse.awaiting + pulse.accepted + pulse.funded;
+  const openAgreements = pulse.awaiting + pulse.accepted + pulse.funded;
   const releasedAgreements = pulse.released;
 
-  const tractionStats = [
+  const workspaceStats = [
     {
-      label: "Entities",
-      value: fmtCount(
-        traction.network.entities != null
-          ? Math.max(traction.network.entities, hasEntity ? 1 : 0)
-          : hasEntity
-            ? 1
-            : null,
-      ),
-      hint:
-        traction.entitiesLoading
-          ? "Scanning network…"
-          : traction.network.entities != null
-            ? "Active orgs on Aevum"
-            : hasEntity
-              ? "Your workspace"
-              : "Connect to track",
-      href: "/app/settings",
-    },
-    {
-      label: "Escrow agreements",
+      label: "Your agreements",
       value: fmtCount(traction.workspace.agreements),
-      hint:
-        traction.network.agreements != null
-          ? `${fmtCount(traction.network.agreements)} on network`
-          : "Your wallet",
+      hint: loading ? "Syncing…" : `${openAgreements} open · ${releasedAgreements} settled`,
       href: "/app/agreements",
     },
     {
-      label: "Vault payouts",
+      label: "Your payouts",
       value: fmtCount(traction.workspace.payouts),
-      hint:
-        traction.network.payouts != null
-          ? `${fmtCount(traction.network.payouts)} on network`
-          : "Your org",
+      hint: "Vault → vendor",
       href: "/app/payouts",
     },
     {
-      label: "Payroll runs",
+      label: "Your payroll",
       value: fmtCount(traction.workspace.payroll),
-      hint:
-        traction.network.payroll != null
-          ? `${fmtCount(traction.network.payroll)} on network`
-          : "Your org",
+      hint: "Batch runs",
       href: "/app/payroll",
     },
     {
-      label: "Distributions",
+      label: "Your campaigns",
       value: fmtCount(traction.workspace.campaigns),
-      hint:
-        traction.network.campaigns != null
-          ? `${fmtCount(traction.network.campaigns)} on network`
-          : "Your campaigns",
+      hint: hasEntity ? title : "Token distribute",
       href: "/app/distribute",
-    },
-    {
-      label: "Open escrow",
-      value: loading ? "—" : String(openAgreements),
-      hint: `${openDisplay} tUSD8 locked`,
-      href: "/app/agreements",
-    },
-    {
-      label: "Settled",
-      value: loading ? "—" : String(releasedAgreements),
-      hint: "Released agreements",
-      href: "/app/activity",
-    },
-    {
-      label: "Workspace volume",
-      value: isConnected ? String(traction.workspaceTotal) : "—",
-      hint: traction.loading ? "Syncing rails…" : "Agreements + payouts + runs",
-      href: "/app/export",
     },
   ] as const;
 
@@ -266,18 +216,18 @@ export default function AppOverviewPage() {
         ))}
       </section>
 
-      <section className="home-traction" aria-label="Traction">
+      <section className="home-traction" aria-label="Workspace stats">
         <div className="home-card-head home-traction-head">
           <div>
-            <p className="home-kicker">Traction</p>
-            <h2>Usage across rails</h2>
+            <p className="home-kicker">Workspace</p>
+            <h2>Your rails</h2>
           </div>
-          <Link href="/app/activity" className="home-link">
-            Activity
+          <Link href="/app/export" className="home-link">
+            Export
           </Link>
         </div>
         <div className="home-traction-grid">
-          {tractionStats.map((s) => (
+          {workspaceStats.map((s) => (
             <Link key={s.label} href={s.href} className="home-traction-stat">
               <span>{s.label}</span>
               <strong>{s.value}</strong>
