@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { formatUnits } from "viem";
 import { useAccount, useReadContract } from "wagmi";
+import { NetworkProofClient } from "@/components/NetworkProofClient";
 import { useToken } from "@/components/useToken";
 import { useEscrowPulse } from "@/hooks/useEscrowPulse";
 import { useTractionStats } from "@/hooks/useTractionStats";
@@ -249,6 +250,8 @@ export default function AppOverviewPage() {
           </Link>
         </div>
       </header>
+
+      <NetworkProofClient className="home-net-proof" href="/app/activity" />
 
       <section className="home-kpis">
         {kpis.map((k) => (
