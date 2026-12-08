@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { BrandOrbit } from "@/components/BrandOrbit";
-import { NetworkProof } from "@/components/NetworkProof";
 import { NetworkProofClient } from "@/components/NetworkProofClient";
 import { getNetworkProofMetrics } from "@/lib/network-proof";
 
@@ -65,11 +64,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {metrics ? (
-          <NetworkProof className="landing-net-proof animate-rise-later" href="/connect" metrics={metrics} />
-        ) : (
-          <NetworkProofClient className="landing-net-proof animate-rise-later" href="/connect" />
-        )}
+        <NetworkProofClient
+          className="landing-net-proof animate-rise-later"
+          href="/connect"
+          initial={metrics}
+        />
 
         <footer className="landing-footer">
           <span>Agreements</span>

@@ -69,9 +69,14 @@ async function collect(
 async function countEntitiesInBrowser(): Promise<number> {
   const latest = BigInt((await rpc("eth_blockNumber", [])) as string);
   const wallets = new Set<string>();
+  // Agreement counterparties are the fastest complete signal for unique entities.
   await collect(ESCROW, TOPIC_AGREEMENT, [2, 3], latest, wallets);
-  await collect(VAULT, TOPIC_DEPOSITED, [1], latest, wallets);
-  await collect(DISTRIBUTOR, TOPIC_CAMPAIGN, [2], latest, wallets);
+  try {
+    await collect(VAULT, TOPIC_DEPOSITED, [1], latest, wallets);
+    await collect(DISTRIBUTOR, TOPIC_CAMPAIGN, [2], latest, wallets);
+  } catch {
+    /* extras optional */
+  }
   return wallets.size;
 }
 
@@ -94,17 +99,19 @@ export function NetworkProofClient({ href = "/app/activity", className, initial 
       try {
         const entities = await countEntitiesInBrowser();
         if (cancelled || entities <= 0) return;
-        setMetrics((prev) =>
-          prev
-            ? { ...prev, entities }
-            : {
-                entities,
-                agreements: 0,
-                payroll: 0,
-                payouts: 0,
-                campaigns: 0,
-              },
-        );
+        // Never let a stale SSR fallback (1) overwrite a real unique-wallet count.
+        setMetrics((prev) => {
+          if (!prev) {
+            return {
+              entities,
+              agreements: 0,
+              payroll: 0,
+              payouts: 0,
+              campaigns: 0,
+            };
+          }
+          return { ...prev, entities: Math.max(prev.entities, entities) };
+        });
       } catch (e) {
         console.error("[network-proof:entities]", e);
       }
