@@ -8,9 +8,15 @@ import { formatUnits } from "viem";
 import { useAccount, useReadContract } from "wagmi";
 import { useToken } from "@/components/useToken";
 import { useEscrowPulse } from "@/hooks/useEscrowPulse";
+import { useTractionStats } from "@/hooks/useTractionStats";
 import { readOrgProfile } from "@/lib/auth/workspace-client";
 import { statusLabel } from "@/lib/bizpay";
 import { useNetwork } from "@/lib/network";
+
+function fmtCount(n: number | null | undefined): string {
+  if (n == null) return "—";
+  return n.toLocaleString();
+}
 
 function shortAddr(addr: string) {
   if (!addr || addr.length < 12) return addr || "—";
@@ -23,10 +29,12 @@ export default function AppOverviewPage() {
   const { net } = useNetwork();
   const { balance } = useToken();
   const { loading, pulse, items } = useEscrowPulse();
+  const traction = useTractionStats();
   const [copied, setCopied] = useState(false);
 
   const org = user ? readOrgProfile(user.id) : null;
   const title = org?.legalName || org?.name || "Bizpay";
+  const hasEntity = Boolean(org?.name || org?.legalName);
 
   const { data: vaultBal } = useReadContract({
     address: net.vault,
@@ -132,6 +140,86 @@ export default function AppOverviewPage() {
     },
   ] as const;
 
+  const openAgreements =
+    pulse.awaiting + pulse.accepted + pulse.funded;
+  const releasedAgreements = pulse.released;
+
+  const tractionStats = [
+    {
+      label: "Entities",
+      value: fmtCount(
+        traction.network.entities != null
+          ? Math.max(traction.network.entities, hasEntity ? 1 : 0)
+          : hasEntity
+            ? 1
+            : null,
+      ),
+      hint:
+        traction.entitiesLoading
+          ? "Scanning network…"
+          : traction.network.entities != null
+            ? "Active orgs on Aevum"
+            : hasEntity
+              ? "Your workspace"
+              : "Connect to track",
+      href: "/app/settings",
+    },
+    {
+      label: "Escrow agreements",
+      value: fmtCount(traction.workspace.agreements),
+      hint:
+        traction.network.agreements != null
+          ? `${fmtCount(traction.network.agreements)} on network`
+          : "Your wallet",
+      href: "/app/agreements",
+    },
+    {
+      label: "Vault payouts",
+      value: fmtCount(traction.workspace.payouts),
+      hint:
+        traction.network.payouts != null
+          ? `${fmtCount(traction.network.payouts)} on network`
+          : "Your org",
+      href: "/app/payouts",
+    },
+    {
+      label: "Payroll runs",
+      value: fmtCount(traction.workspace.payroll),
+      hint:
+        traction.network.payroll != null
+          ? `${fmtCount(traction.network.payroll)} on network`
+          : "Your org",
+      href: "/app/payroll",
+    },
+    {
+      label: "Distributions",
+      value: fmtCount(traction.workspace.campaigns),
+      hint:
+        traction.network.campaigns != null
+          ? `${fmtCount(traction.network.campaigns)} on network`
+          : "Your campaigns",
+      href: "/app/distribute",
+    },
+    {
+      label: "Open escrow",
+      value: loading ? "—" : String(openAgreements),
+      hint: `${openDisplay} tUSD8 locked`,
+      href: "/app/agreements",
+    },
+    {
+      label: "Settled",
+      value: loading ? "—" : String(releasedAgreements),
+      hint: "Released agreements",
+      href: "/app/activity",
+    },
+    {
+      label: "Workspace volume",
+      value: isConnected ? String(traction.workspaceTotal) : "—",
+      hint: traction.loading ? "Syncing rails…" : "Agreements + payouts + runs",
+      href: "/app/export",
+    },
+  ] as const;
+
   return (
     <div className="home">
       <header className="home-top">
@@ -173,6 +261,27 @@ export default function AppOverviewPage() {
             <em>{k.hint}</em>
           </Link>
         ))}
+      </section>
+
+      <section className="home-traction" aria-label="Traction">
+        <div className="home-card-head home-traction-head">
+          <div>
+            <p className="home-kicker">Traction</p>
+            <h2>Usage across rails</h2>
+          </div>
+          <Link href="/app/activity" className="home-link">
+            Activity
+          </Link>
+        </div>
+        <div className="home-traction-grid">
+          {tractionStats.map((s) => (
+            <Link key={s.label} href={s.href} className="home-traction-stat">
+              <span>{s.label}</span>
+              <strong>{s.value}</strong>
+              <em>{s.hint}</em>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <section className="home-board">

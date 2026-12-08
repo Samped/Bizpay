@@ -1648,6 +1648,73 @@ label.field textarea {
   color: #a3a3a3;
 }
 
+.home-traction {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem 1.1rem 1.15rem;
+  border: 1px solid #e5e5e5;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.home-traction-head {
+  margin: 0;
+}
+.home-traction-head h2 {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display), Syne, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.home-traction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+@media (min-width: 720px) {
+  .home-traction-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.home-traction-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 5.25rem;
+  padding: 0.85rem 0.9rem;
+  border: 1px solid #ededed;
+  border-radius: 0.4rem;
+  background: #fafafa;
+  color: #0a0a0a;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.home-traction-stat:hover {
+  border-color: #0a0a0a;
+  background: #fff;
+}
+.home-traction-stat > span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #737373;
+}
+.home-traction-stat > strong {
+  margin-top: auto;
+  font-family: var(--font-display), Syne, sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.home-traction-stat > em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #a3a3a3;
+}
+
 .home-board {
   display: grid;
   gap: 1rem;
@@ -3382,6 +3449,16 @@ body {
     padding: 0.85rem 0.8rem;
   }
   .home-kpi > strong {
+    font-size: 1.25rem;
+  }
+  .home-traction {
+    padding: 0.9rem 0.85rem 1rem;
+  }
+  .home-traction-stat {
+    min-height: 4.75rem;
+    padding: 0.75rem 0.7rem;
+  }
+  .home-traction-stat > strong {
     font-size: 1.25rem;
   }
   .home-card-head {
