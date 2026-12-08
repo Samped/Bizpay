@@ -1,7 +1,17 @@
 import Link from "next/link";
 import { BrandOrbit } from "@/components/BrandOrbit";
+import { NetworkProof } from "@/components/NetworkProof";
+import { NetworkProofClient } from "@/components/NetworkProofClient";
+import { getNetworkProofMetrics } from "@/lib/network-proof";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const metrics = await getNetworkProofMetrics().catch((err) => {
+    console.error("[platform-metrics]", err);
+    return null;
+  });
+
   return (
     <main className="hero-bw">
       <div className="hero-grain" />
@@ -54,6 +64,12 @@ export default function HomePage() {
             <BrandOrbit />
           </div>
         </section>
+
+        {metrics ? (
+          <NetworkProof className="landing-net-proof animate-rise-later" href="/connect" metrics={metrics} />
+        ) : (
+          <NetworkProofClient className="landing-net-proof animate-rise-later" href="/connect" />
+        )}
 
         <footer className="landing-footer">
           <span>Agreements</span>
